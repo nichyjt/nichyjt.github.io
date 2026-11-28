@@ -6,10 +6,10 @@ document.addEventListener('DOMContentLoaded', (e) => {
         detail_ls[i].children[0].addEventListener("click", function (ev) {
             if (detail_ls[i].hasAttribute("open")) {
                 ev.preventDefault();
-                detail_ls[i].classList.add("hiding");
+                detail_ls[i].classList.add("is-hiding");
                 setTimeout(() => {
                     detail_ls[i].removeAttribute("open");
-                    detail_ls[i].classList.remove("hiding");
+                    detail_ls[i].classList.remove("is-hiding");
                 }, 200);
             }
         });

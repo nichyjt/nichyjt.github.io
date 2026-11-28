@@ -2,8 +2,8 @@
 
 // Based on the current tagline index, return a css property value
 const colorSelect = (index) => {
-    odd = getComputedStyle(document.documentElement).getPropertyValue('--color-typewriter-A');
-    even = getComputedStyle(document.documentElement).getPropertyValue('--color-typewriter-B');
+    const odd = getComputedStyle(document.documentElement).getPropertyValue('--color-typewriter-A');
+    const even = getComputedStyle(document.documentElement).getPropertyValue('--color-typewriter-B');
     return index % 2 ? odd : even;
 }
 
@@ -23,7 +23,7 @@ const cursor = document.querySelector(".typewriter-cursor");
 const TTL = 1200; // How long should 'typing' last?
 const TTD = 600; // How long should 'delete' last?
 const long_pause = 2000;
-const short_pause = 1000
+const short_pause = 1000;
 let taglinePtr = 0;
 let charPtr = 0;
 
@@ -32,14 +32,15 @@ const sleep = (ms) => {
 }
 
 const typewriter = async () => {
-    sleep_duration = 0;
+    if (!textElement || !cursor) return;
+    let sleep_duration = 0;
     while(true){
-        currentTagline = taglines[taglinePtr];
-        isBlink = false;
+        const currentTagline = taglines[taglinePtr];
+        let isBlink = false;
         textElement.style.color = colorSelect(taglinePtr);
         if (charPtr < currentTagline.length) {
             sleep_duration = TTL / currentTagline.length;
-            char = currentTagline.charAt(charPtr);
+            const char = currentTagline.charAt(charPtr);
             // Replace all spaces with non-breaking spaces
             textElement.innerHTML += char === " " ? "&nbsp;" : char;
             charPtr++;
@@ -63,9 +64,9 @@ const typewriter = async () => {
 
         // Handle blinking logic
         if(isBlink){
-            cursor.classList.add("blink-animation");
+            cursor.classList.add("is-blinking");
         }else{
-            cursor.classList.remove("blink-animation");
+            cursor.classList.remove("is-blinking");
         }
         await sleep(sleep_duration);
     }
