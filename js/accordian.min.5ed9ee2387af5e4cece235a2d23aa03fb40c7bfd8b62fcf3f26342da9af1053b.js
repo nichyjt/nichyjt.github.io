@@ -1,0 +1,1 @@
+document.addEventListener("DOMContentLoaded",e=>{const t=document.getElementsByTagName("details");for(let e=0;e<t.length;e++)t[e].children[0].addEventListener("click",function(n){t[e].hasAttribute("open")&&(n.preventDefault(),t[e].classList.add("is-hiding"),setTimeout(()=>{t[e].removeAttribute("open"),t[e].classList.remove("is-hiding")},200))})})

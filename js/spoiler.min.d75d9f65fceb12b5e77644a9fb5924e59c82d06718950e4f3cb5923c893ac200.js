@@ -1,0 +1,1 @@
+function removeSpoiler(e){e.classList.add("is-revealed")}

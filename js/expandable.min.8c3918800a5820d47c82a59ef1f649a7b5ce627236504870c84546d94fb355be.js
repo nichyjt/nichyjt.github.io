@@ -1,0 +1,1 @@
+document.addEventListener("DOMContentLoaded",()=>{const e=document.getElementsByClassName("expandable-header");for(let t=0;t<e.length;++t)e[t].addEventListener("click",function(){this.parentElement.classList.toggle("is-open")})})

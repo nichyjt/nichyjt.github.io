@@ -1,0 +1,1 @@
+document.addEventListener("DOMContentLoaded",e=>{const t=document.getElementsByClassName("badge-banner");for(let e=0;e<t.length;++e)t[e].scrollWidth>t[e].clientWidth?t[e].classList.add("is-scrollable"):t[e].classList.remove("is-scrollable")})
