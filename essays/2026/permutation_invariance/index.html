@@ -19,7 +19,7 @@
 <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="adjust" class="svg-inline--fa fa-adjust fa-w-16" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentcolor" d="M8 256c0 136.966 111.033 248 248 248s248-111.034 248-248S392.966 8 256 8 8 119.033 8 256zm248 184V72c101.705.0 184 82.311 184 184 0 101.705-82.311 184-184 184z"></path></svg>
 <span class=menu-item-text>DARKMODE</span></button></li></ul></div></div></nav><script>function changetheme(){var e=document.documentElement,t=e.classList.contains("darkmode")?"lightmode":"darkmode";e.classList.remove("darkmode","lightmode"),e.classList.add(t);try{localStorage.setItem("theme",t)}catch{}document.activeElement&&document.activeElement.blur()}const button=document.querySelector(".hamburg-btn"),overlay=document.querySelector(".navbar-mobile-overlay"),menu=document.querySelector(".navbar-hamburg-items"),closeButton=document.querySelector(".close-btn");function closeMobileMenu(){menu.classList.remove("is-open"),overlay.classList.remove("is-open")}button.addEventListener("click",e=>{overlay.classList.toggle("is-open"),menu.classList.toggle("is-open"),e.stopPropagation()}),closeButton.addEventListener("click",e=>{closeMobileMenu(),e.stopPropagation()}),document.addEventListener("click",e=>{!button.contains(e.target)&&!menu.contains(e.target)&&closeMobileMenu()}),document.addEventListener("keydown",e=>{e.key==="Escape"&&overlay.classList.contains("is-open")&&(closeMobileMenu(),button.focus())})</script></div><div class=body-container><main><section class=page-section><div class=frontmatter><h1 class=list-title-link>Showing permutation invariance for self-attention without positional encoding</h1><div class=subtitle><p><time>📆 September 4, 2026</time>
 |
-⌛ 4 minutes read</p></div><p class=post-tags>📋 Tags: <a class=post-tag-link href=https://nichyjt.github.io//tags/math>Math</a> <a class=post-tag-link href=https://nichyjt.github.io//tags/ai>ai</a></p></div><hr><div class=content><p>Consider self attention, where:</p><p>$$
+⌛ 3 minutes read</p></div><p class=post-tags>📋 Tags: <a class=post-tag-link href=https://nichyjt.github.io//tags/math>Math</a> <a class=post-tag-link href=https://nichyjt.github.io//tags/ai>ai</a></p></div><hr><div class=content><p>Consider self attention, where:</p><p>$$
 \text{Attention}(Q,K,V) = \text{softmax}(\frac{QK^T}{\sqrt{d_k}})V
 $$</p><p>We want to show permutation invariance, meaning that shuffling the tokens/rows in an ordered input $X$ does not affect the attention scores between two tokens, regardless of their old and new positions.</p><p>Semantically, &ldquo;man eats chicken&rdquo; and &ldquo;chicken eats man&rdquo; generates the same attention score for the query &ldquo;eats&rdquo; to &ldquo;man&rdquo; even though the semantic meaning changes due to reordering.</p><p>Each row in the input matrix corresponds to a token. The columns correspond to the features associated to a token. When we shuffle tokens around, a <a href=https://en.wikipedia.org/wiki/Permutation_matrix>permutation matrix</a> applied to the rows (the left hand side of the matrix) is sufficient. There is no need to shuffle the columns (apply P^t to rhs) as column-order should be preserved.</p><p>$$
 X&rsquo; = PX \\
@@ -28,87 +28,37 @@ $$</p><p>Recall:
 $$
 \text{Attention}(Q,K,V) = \text{softmax}(\frac{QK^T}{\sqrt{d_k}})V
 $$</p><p>We first consider the attention score without softmax and without sqrt scaling; $A = QK^T$</p><p>If we shuffle the rows,<br>$$
-A&rsquo; = Q&rsquo;V&rsquo;^T \\
+A&rsquo; = Q&rsquo;K&rsquo;^T \\
 A&rsquo; = (PQ)(PK)^T \\
 A&rsquo; = PQK^TP^T \\
 A&rsquo; = PAP^T
-$$</p><p>Notice that this resolves to $PAP^T$, which means that $A&rsquo;$ is a permutation of $A$. This is due to <a href=https://math.stackexchange.com/questions/3906620/conjugation-under-permutation-matrices>permutation conjugation</a>.</p><p>This is not obvious to me initially because I have never learnt permutation conjugation before. But essentially permutating a 2D matrix requires the permutation matrix (and its transpose) to be applied. To help with visualization I copied an example (generated via AI because im too lazy to handtype latex) that can be traced and manually worked out.</p><p>{begin ai}</p><hr><p>Let</p><p>$$
+$$</p><p>Notice that this resolves to $PAP^T$, which means that $A&rsquo;$ is a permutation of $A$. This is due to <a href=https://math.stackexchange.com/questions/3906620/conjugation-under-permutation-matrices>permutation conjugation</a>.</p><p>This wasn&rsquo;t obvious to me initially because I hadn&rsquo;t run into permutation conjugation before. Essentially, permuting a 2D pairwise score matrix requires applying $P$ on the left (to permute the rows / query tokens) and $P^T$ on the right (to permute the columns / key tokens). A concrete $3 \times 3$ example makes this click immediately:</p><p>Let $A_{ij}$ be the attention score between token $i$ and token $j$:</p><p>$$
 A =
 \begin{bmatrix}
 a_{11} & a_{12} & a_{13} \\
 a_{21} & a_{22} & a_{23} \\
 a_{31} & a_{32} & a_{33}
 \end{bmatrix}
-$$</p><p>where $A_{ij}$ is the attention score between token $i$ and token $j$.</p><p>Suppose we permute the tokens as</p><p>$$
-[1,2,3] \rightarrow [3,2,1].
-$$</p><p>The corresponding permutation matrix is</p><p>$$
+$$</p><p>Suppose we reverse the token order $[1,2,3] \rightarrow [3,2,1]$. The permutation matrix is:</p><p>$$
 P =
 \begin{bmatrix}
 0 & 0 & 1 \\
 0 & 1 & 0 \\
 1 & 0 & 0
-\end{bmatrix},
-\qquad
-P^T =
-\begin{bmatrix}
-0 & 0 & 1 \\
-0 & 1 & 0 \\
-1 & 0 & 0
-\end{bmatrix}.
-$$</p><p>(human note: P = P^T due to symmetry, a special case that may not always hold. But this doesn&rsquo;t matter for this example.)</p><p>We can see what $PAP^T$ does explicitly:</p><p>$$
+\end{bmatrix}
+$$</p><p>(Here $P = P^T$ because reversing is symmetric—that&rsquo;s a special case, not true for every permutation, though the identity $A&rsquo; = PAP^T$ always holds.)</p><p>First, left-multiplying by $P$ reorders the <strong>rows</strong> (query tokens):</p><p>$$
 PA =
 \begin{bmatrix}
-0 & 0 & 1 \\
-0 & 1 & 0 \\
-1 & 0 & 0
-\end{bmatrix}
-\begin{bmatrix}
-a_{11} & a_{12} & a_{13} \\
-a_{21} & a_{22} & a_{23} \\
-a_{31} & a_{32} & a_{33}
-\end{bmatrix}
-=\begin{bmatrix}
 a_{31} & a_{32} & a_{33} \\
 a_{21} & a_{22} & a_{23} \\
 a_{11} & a_{12} & a_{13}
 \end{bmatrix}
-$$</p><p>The left multiplication by $P$ permutes the <strong>rows</strong>, because rows represent query tokens.</p><p>Then,</p><p>$$
-PAP^T =
-\begin{bmatrix}
-a_{31} & a_{32} & a_{33} \\
-a_{21} & a_{22} & a_{23} \\
-a_{11} & a_{12} & a_{13}
-\end{bmatrix}
-\begin{bmatrix}
-0 & 0 & 1 \\
-0 & 1 & 0 \\
-1 & 0 & 0
-\end{bmatrix}
-=\begin{bmatrix}
-a_{33} & a_{32} & a_{31} \\
-a_{23} & a_{22} & a_{21} \\
-a_{13} & a_{12} & a_{11}
-\end{bmatrix}.
-$$</p><p>The right multiplication by $P^T$ permutes the <strong>columns</strong>, because columns represent key tokens.</p><p>Thus,</p><p>$$
-\boxed{
+$$</p><p>Then right-multiplying by $P^T$ reorders the <strong>columns</strong> (key tokens):</p><p>$$
 A&rsquo; = PAP^T =
 \begin{bmatrix}
 a_{33} & a_{32} & a_{31} \\
 a_{23} & a_{22} & a_{21} \\
 a_{13} & a_{12} & a_{11}
 \end{bmatrix}
-}
-$$</p><p>For example, the original relationship</p><p>$$
-A_{13}
-$$</p><p>is the relationship between token $1$ and token $3$.</p><p>After the permutation,</p><p>$$
-1 \rightarrow 3,
-\qquad
-3 \rightarrow 1,
-$$</p><p>so the same relationship appears at</p><p>$$
-A&rsquo;_{31}.
-$$</p><p>Therefore,</p><p>$$
-\boxed{A_{13}=A&rsquo;_{31}}.
-$$</p><p>More generally, if token $i$ moves to position $i&rsquo;$ and token $j$ moves to position $j&rsquo;$, then</p><p>$$
-\boxed{A_{ij}=A&rsquo;_{i&rsquo;j&rsquo;}}.
-$$</p><p>The attention scores themselves have not changed. Only their positions in the matrix have changed.</p><hr><p>{end ai}</p><p>Since we shown that shuffling tokens about does not fundamentally change the attention relationship between tokens, we show that when &ldquo;man eats chicken&rdquo;, it also means that &ldquo;chicken eats man&rdquo; (insofar as attention between tokens matter). This is why the Transformer architecture requires positional encoding to maintain semantics driven by order across tokens.</p></div></section></main></div><footer class=site-footer><div><p class=footer-text>Built with &#9749; &
+$$</p><p>Look at the score between original token $1$ and token $3$, $A_{13}$. After swapping $1 \leftrightarrow 3$, that exact value lands at $A&rsquo;<em>{31} = a</em>{13}$. In general, if token $i$ moves to $i&rsquo;$ and token $j$ moves to $j&rsquo;$, then $A_{ij} = A&rsquo;_{i&rsquo;j&rsquo;}$—the attention scores themselves haven&rsquo;t changed, only where they sit in the matrix.</p><p>Since we&rsquo;ve shown that shuffling tokens about does not fundamentally change the attention relationship between tokens, when &ldquo;man eats chicken&rdquo;, it also means that &ldquo;chicken eats man&rdquo; (insofar as attention between tokens matters). This is why the Transformer architecture requires positional encoding to maintain semantics driven by order across tokens.</p></div></section></main></div><footer class=site-footer><div><p class=footer-text>Built with &#9749; &
             <a href=https://gohugo.io/ target=_blank><span>Hugo</span></a></p></div><div class=footer-text><a href=https://nichyjt.github.io/attributions/><span>Omake++</span></a></div><div class=footer-text>© 2021 - 2026 Nicholas Yek</div><div class=font-loader></div></footer></body></html>
